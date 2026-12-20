@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>عدّاد زيارات صفحاتي</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:#f4fbf5;color:#14351f;padding:20px 16px 40px}
+  h1{text-align:center;font-size:28px;margin:10px 0 4px}
+  p.sub{text-align:center;color:#4a6b55;margin:0 0 20px;font-size:16px}
+  .card{background:#fff;border:2px solid #cfe8d4;border-radius:18px;padding:16px 18px;margin:0 auto 14px;max-width:520px;display:flex;align-items:center;justify-content:space-between;box-shadow:0 2px 8px rgba(20,53,31,.06)}
+  .name{font-size:21px;font-weight:700}
+  .num{font-size:34px;font-weight:800;color:#1d7a3a;min-width:64px;text-align:center}
+  .total{background:#14351f;color:#fff;border-color:#14351f}
+  .total .num{color:#ffd76a}
+  button{display:block;margin:22px auto 0;background:#1d7a3a;color:#fff;border:0;border-radius:999px;padding:14px 34px;font-size:19px;font-weight:700;cursor:pointer}
+  .note{text-align:center;color:#4a6b55;font-size:14px;margin-top:16px}
+</style>
+</head>
+<body>
+<h1>🌿 عدّاد زيارات صفحاتي</h1>
+<p class="sub">كم وحدة دخلت كل صفحة</p>
+<div id="list"></div>
+<div class="card total"><div class="name">المجموع</div><div class="num" id="total">…</div></div>
+<button onclick="load()">تحديث الأرقام 🔄</button>
+<p class="note">العدّ بدأ من يوم تركيب العدّاد، والأرقام تزيد مع كل زيارة جديدة.</p>
+<script>
+var pages=[
+  ["links","صفحة الروابط"],
+  ["spirulina","السبيرولينا"],
+  ["lingzhi-coffee","قهوة لينجزي"],
+  ["hair-duo","ثنائي الشعر"],
+  ["supplements","الخماسي الذهبي"],
+  ["ganozhi-soap","صابون جانوزهي"]
+];
+var list=document.getElementById("list");
+pages.forEach(function(p){
+  var d=document.createElement("div");d.className="card";
+  d.innerHTML='<div class="name">'+p[1]+'</div><div class="num" id="n-'+p[0]+'">…</div>';
+  list.appendChild(d);
+});
+function load(){
+  var total=0,done=0;
+  document.getElementById("total").textContent="…";
+  pages.forEach(function(p){
+    var el=document.getElementById("n-"+p[0]);el.textContent="…";
+    fetch("https://abacus.jasoncameron.dev/get/yasmeen-dxn-b19b74fd/"+p[0]+"?t="+Date.now())
+      .then(function(r){return r.json();})
+      .then(function(j){var v=(j&&typeof j.value==="number")?j.value:0;el.textContent=v;total+=v;})
+      .catch(function(){el.textContent=0;})
+      .finally(function(){done++;if(done===pages.length)document.getElementById("total").textContent=total;});
+  });
+}
+load();
+</script>
+</body>
+</html>
